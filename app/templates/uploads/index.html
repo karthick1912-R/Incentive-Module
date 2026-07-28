@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Upload Center{% endblock %}
+{% block content %}
+<h1>Upload Center</h1>
+<div class="stat-grid">
+  {% for ft, label in [('DT', 'Delivery Tracker (DT)'), ('WT', 'Work Tracker (WT)'), ('CRM', 'CRM Complaint Report')] %}
+  <div class="card">
+    <h2>{{ label }}</h2>
+    <form method="post" action="{{ url_for('uploads.upload_file', file_type=ft) }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".xlsx,.xlsm" required>
+      <button class="btn mt-1" type="submit" style="display:block;margin-top:0.75rem;">Upload {{ ft }}</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card mt-1">
+  <h2>Recent Uploads</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Type</th><th>Filename</th><th>Uploaded At</th><th class="text-right">Total</th><th class="text-right">Success</th><th class="text-right">Failed</th><th></th></tr></thead>
+    <tbody>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.file_type }}</td>
+        <td>{{ log.filename }}</td>
+        <td>{{ log.uploaded_at.strftime('%Y-%m-%d %H:%M') if log.uploaded_at else '-' }}</td>
+        <td class="text-right">{{ log.rows_total }}</td>
+        <td class="text-right">{{ log.rows_success }}</td>
+        <td class="text-right">{{ log.rows_failed }}</td>
+        <td>{% if log.rows_failed %}<a href="{{ url_for('uploads.view_log', log_id=log.id) }}">View errors</a>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No uploads yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

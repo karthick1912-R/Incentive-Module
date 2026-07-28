@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Exception Review Queue{% endblock %}
+{% block content %}
+<h1>Exception Review Queue</h1>
+
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div>
+      <label for="emp_id">Employee ID</label>
+      <input type="text" id="emp_id" name="emp_id" value="{{ emp_id }}">
+    </div>
+    <div>
+      <label for="dt_no">DT No</label>
+      <input type="text" id="dt_no" name="dt_no" value="{{ dt_no }}">
+    </div>
+    <div>
+      <label for="delivery_date">Delivery Date</label>
+      <input type="date" id="delivery_date" name="delivery_date" value="{{ delivery_date }}">
+    </div>
+    <div class="filter-actions">
+      <button class="btn" type="submit">Search</button>
+      <a class="btn btn-secondary" href="{{ url_for('exceptions.queue') }}">Clear</a>
+    </div>
+  </form>
+</div>
+
+{% if current_user.role in ('ADMIN', 'MANAGER') %}
+<div class="card">
+  <h2>Bulk Manager Action (Pending Manager cases only)</h2>
+  <form method="post" action="{{ url_for('exceptions.bulk_manager_decide') }}" id="bulk-form">
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>#</th><th>Source</th><th>DT No</th><th>Reason</th><th>Supervisor Verdict</th></tr></thead>
+      <tbody>
+      {% for c in cases if c.status == STATUS_PENDING_MANAGER %}
+        <tr>
+          <td><input type="checkbox" name="case_ids" value="{{ c.id }}"></td>
+          <td>{{ c.id }}</td>
+          <td>{{ c.source_type }}</td>
+          <td>{{ c.dt_no or '-' }}</td>
+          <td class="muted">{{ c.complaint_reason or '-' }}</td>
+          <td>{{ c.supervisor_verdict }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="field" style="max-width:100%;">
+      <label>Manager Remarks</label>
+      <input type="text" name="remarks" style="width:100%">
+    </div>
+    <button class="btn btn-success" type="submit" name="decision" value="approve">Bulk Approve</button>
+    <button class="btn btn-danger" type="submit" name="decision" value="reject">Bulk Reject</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>All Matching Cases</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Source</th><th>DT No</th><th>Invoice/SKU</th><th>Reason</th><th>Delivery Date</th>
+          <th>Status</th><th>Supervisor</th><th>Manager</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for c in cases %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.source_type }}</td>
+        <td>{{ c.dt_no or '-' }}</td>
+        <td class="muted">{{ c.invoice_no or '-' }}{% if c.sku %} / {{ c.sku }}{% endif %}</td>
+        <td class="muted">{{ c.complaint_reason or '-' }}</td>
+        <td>{{ c.delivery_date or '-' }}</td>
+        <td><span class="badge badge-pending">{{ c.status }}</span></td>
+        <td class="muted">{{ c.supervisor_verdict or '-' }}{% if c.supervisor_remarks %} ({{ c.supervisor_remarks }}){% endif %}</td>
+        <td class="muted">{{ c.manager_verdict or '-' }}</td>
+        <td>
+          {% if c.status == STATUS_PENDING_SUPERVISOR and current_user.role in ('ADMIN', 'SUPERVISOR') %}
+          <form method="post" action="{{ url_for('exceptions.supervisor_decide_route', case_id=c.id) }}">
+            <select name="verdict" required style="width:auto;">
+              <option value="ELIGIBLE">Eligible</option>
+              <option value="INELIGIBLE">Ineligible</option>
+            </select>
+            <input type="text" name="remarks" placeholder="Remarks (required)" required style="width:160px;">
+            <button class="btn btn-sm" type="submit">Submit</button>
+          </form>
+          {% elif c.status == STATUS_PENDING_MANAGER and current_user.role in ('ADMIN', 'MANAGER') %}
+          <form method="post" action="{{ url_for('exceptions.manager_decide_route', case_id=c.id) }}">
+            <input type="text" name="remarks" placeholder="Remarks" style="width:140px;">
+            <button class="btn btn-sm btn-success" type="submit" name="decision" value="approve">Approve</button>
+            <button class="btn btn-sm btn-danger" type="submit" name="decision" value="reject">Reject</button>
+          </form>
+          {% else %}
+            <span class="muted">-</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10" class="muted">No exception cases match this search.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

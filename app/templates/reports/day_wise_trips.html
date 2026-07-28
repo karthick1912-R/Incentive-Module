@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Day-Wise Trip View{% endblock %}
+{% block content %}
+<h1>Day-Wise Trip View</h1>
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div>
+      <label for="date_from">Date From</label>
+      <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+    </div>
+    <div>
+      <label for="date_to">Date To</label>
+      <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+    </div>
+    <div class="filter-actions">
+      <button class="btn" type="submit">Filter</button>
+    </div>
+  </form>
+</div>
+
+{% for day in day_rows %}
+<div class="card">
+  <h2>{{ day.work_date }} &middot; {{ day.trip_count }} Trips &middot; {{ day.staff_count }} Staff &middot; Payable Total {{ day.payable_total | aed }} AED</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Emp ID</th><th>Emp Name</th><th>Doc Type</th><th>Doc No</th><th>Status</th><th class="text-right">Payable</th></tr>
+    </thead>
+    <tbody>
+    {% for r in day.results %}
+      <tr>
+        <td>{{ r.emp_id }}</td>
+        <td>{{ r.employee.emp_name if r.employee else '-' }}</td>
+        <td>{{ r.source_type }}</td>
+        <td>{{ r.source_no }}</td>
+        <td>
+          {% if r.status == 'ELIGIBLE' %}<span class="badge badge-eligible">Eligible</span>
+          {% elif r.status == 'PENDING_EXCEPTION' %}<span class="badge badge-pending">Pending</span>
+          {% else %}<span class="badge badge-ineligible">Not Eligible</span>{% endif %}
+        </td>
+        <td class="text-right">{{ r.payable_amount | aed }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% else %}
+<div class="card"><p class="muted">No trip records for this date range.</p></div>
+{% endfor %}
+{% endblock %}

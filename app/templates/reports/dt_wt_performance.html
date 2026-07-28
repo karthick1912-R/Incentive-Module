@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}DT / WT Performance Report{% endblock %}
+{% block content %}
+<h1>DT / WT Performance Report</h1>
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div>
+      <label for="doc_type">Team</label>
+      <select id="doc_type" name="doc_type">
+        <option value="ALL" {% if doc_type == 'ALL' %}selected{% endif %}>All Teams</option>
+        <option value="DT" {% if doc_type == 'DT' %}selected{% endif %}>DT (Delivery Team)</option>
+        <option value="WT" {% if doc_type == 'WT' %}selected{% endif %}>WT (Workshop Team)</option>
+      </select>
+    </div>
+    <div>
+      <label for="status">Eligibility</label>
+      <select id="status" name="status">
+        <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>All</option>
+        <option value="ELIGIBLE" {% if status_filter == 'ELIGIBLE' %}selected{% endif %}>Eligible</option>
+        <option value="NOT_ELIGIBLE" {% if status_filter == 'NOT_ELIGIBLE' %}selected{% endif %}>Not Eligible</option>
+      </select>
+    </div>
+    <div>
+      <label for="date_from">Date From</label>
+      <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+    </div>
+    <div>
+      <label for="date_to">Date To</label>
+      <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+    </div>
+    <div class="filter-actions">
+      <button class="btn" type="submit">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  {% if current_user.role == 'ADMIN' %}
+  <form method="post" action="{{ url_for('reports.mark_payment') }}">
+  {% endif %}
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        {% if current_user.role == 'ADMIN' %}<th></th>{% endif %}
+        <th>Emp Name</th><th>Team</th><th>Doc No</th><th>Work Date</th><th>Status</th>
+        <th>On-Time %</th><th>Quality Score</th>
+        <th class="text-right">Incentive (AED)</th><th>Payment Status</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        {% if current_user.role == 'ADMIN' %}<td><input type="checkbox" name="result_ids" value="{{ r.id }}"></td>{% endif %}
+        <td>{{ r.employee.emp_name if r.employee else r.emp_id }}</td>
+        <td>{{ 'DT - Delivery Team' if r.source_type == 'DT' else 'WT - Workshop Team' }}</td>
+        <td>{{ r.source_no }}</td>
+        <td>{{ r.work_date }}</td>
+        <td>
+          {% if r.status == 'ELIGIBLE' %}<span class="badge badge-eligible">Eligible</span>
+          {% elif r.status == 'PENDING_EXCEPTION' %}<span class="badge badge-pending">Pending</span>
+          {% else %}<span class="badge badge-ineligible">Not Eligible</span>{% endif %}
+        </td>
+        <td class="muted">N/A</td>
+        <td class="muted">N/A</td>
+        <td class="text-right">{{ r.payable_amount | aed }}</td>
+        <td>{{ r.payment_status.replace('_',' ') | title }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10" class="muted">No records match this filter.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if current_user.role == 'ADMIN' %}
+  <div class="mt-1">
+    <button class="btn btn-success" type="submit" name="payment_status" value="APPROVED">Mark Approved</button>
+    <button class="btn" type="submit" name="payment_status" value="DISBURSED">Mark Disbursed</button>
+  </div>
+  </form>
+  {% endif %}
+  <p class="muted mt-1">On-Time % and Quality Score are not tracked by any source data field in the current
+  DT/WT/CRM feeds, so they render as N/A rather than fabricated figures.</p>
+</div>
+{% endblock %}

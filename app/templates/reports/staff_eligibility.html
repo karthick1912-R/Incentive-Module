@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Staff-Wise Eligibility Report{% endblock %}
+{% block content %}
+<h1>Staff-Wise Eligibility Report</h1>
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div>
+      <label for="search">Search (ID or Name)</label>
+      <input type="text" id="search" name="search" value="{{ search }}">
+    </div>
+    <div>
+      <label for="status">Eligibility</label>
+      <select id="status" name="status">
+        <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>All</option>
+        <option value="ELIGIBLE" {% if status_filter == 'ELIGIBLE' %}selected{% endif %}>Eligible Only</option>
+        <option value="NOT_ELIGIBLE" {% if status_filter == 'NOT_ELIGIBLE' %}selected{% endif %}>Not Eligible Only</option>
+      </select>
+    </div>
+    <div>
+      <label for="date_from">Date From</label>
+      <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+    </div>
+    <div>
+      <label for="date_to">Date To</label>
+      <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+    </div>
+    <div class="filter-actions">
+      <button class="btn" type="submit">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Emp ID</th><th>Emp Name</th><th>Designation</th><th>Status</th><th>Reason</th>
+        <th class="text-right">DT Trips</th><th class="text-right">WT Trips</th>
+        <th class="text-right">Eligible Trips</th><th class="text-right">Ineligible Trips</th>
+        <th class="text-right">Projected (AED)</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.emp.emp_id }}</td>
+        <td>{{ row.emp.emp_name }}</td>
+        <td>{{ row.emp.designation or '-' }}</td>
+        <td>
+          {% if row.status == 'Eligible' %}<span class="badge badge-eligible">Eligible</span>
+          {% elif row.status == 'Pending Exception' %}<span class="badge badge-pending">Pending Exception</span>
+          {% elif row.status == 'No Trips' %}<span class="badge badge-neutral">No Trips</span>
+          {% else %}<span class="badge badge-ineligible">Not Eligible</span>{% endif %}
+        </td>
+        <td class="muted">{{ row.reason }}</td>
+        <td class="text-right">{{ row.dt_trips }}</td>
+        <td class="text-right">{{ row.wt_trips }}</td>
+        <td class="text-right">{{ row.eligible_trips }}</td>
+        <td class="text-right">{{ row.ineligible_trips }}</td>
+        <td class="text-right">{{ row.projected_amount | aed }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10" class="muted">No employees match this filter.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted mt-1">Only trips with status = Eligible contribute to the Projected Incentive Amount.</p>
+</div>
+{% endblock %}

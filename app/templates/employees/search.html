@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Employee View{% endblock %}
+{% block content %}
+<h1>Employee View</h1>
+<div class="card">
+  <form method="get" class="filter-bar" style="grid-template-columns: 2fr auto;">
+    <div>
+      <label for="q">Search by Employee ID or Name</label>
+      <input type="text" id="q" name="q" value="{{ query }}" placeholder="e.g. 504110 or Umesh" autofocus>
+    </div>
+    <div class="filter-actions">
+      <button class="btn" type="submit">Search</button>
+    </div>
+  </form>
+</div>
+
+{% if query and not employee %}
+  <div class="card"><p class="muted">No employee found matching "{{ query }}".</p></div>
+{% endif %}
+
+{% if employee %}
+<div class="card">
+  <h2>{{ employee.emp_name }} ({{ employee.emp_id }})</h2>
+  <p><strong>Designation:</strong> {{ employee.designation or '-' }}</p>
+  <p><strong>Incentive Eligible:</strong>
+    {% if employee.is_incentive_eligible() %}
+      <span class="badge badge-eligible">Yes</span>
+    {% else %}
+      <span class="badge badge-ineligible">No - excluded from all incentive processing</span>
+    {% endif %}
+  </p>
+</div>
+
+<div class="card">
+  <h2>Trip History</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Work Date</th><th>Doc Type</th><th>Doc No</th><th>Delivery Type</th><th>Local/UPC</th>
+          <th>Status</th><th>Reason</th><th class="text-right">Payable (AED)</th></tr>
+    </thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td>{{ r.work_date }}</td>
+        <td>{{ r.source_type }}</td>
+        <td>{{ r.source_no }}</td>
+        <td>{{ r.delivery_type }}</td>
+        <td>{{ r.local_or_upc }}</td>
+        <td>
+          {% if r.status == 'ELIGIBLE' %}<span class="badge badge-eligible">Eligible</span>
+          {% elif r.status == 'PENDING_EXCEPTION' %}<span class="badge badge-pending">Pending</span>
+          {% else %}<span class="badge badge-ineligible">Ineligible</span>{% endif %}
+        </td>
+        <td class="muted">{{ r.reason_code }}</td>
+        <td class="text-right">{{ r.payable_amount | aed }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">No trip records for this employee yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

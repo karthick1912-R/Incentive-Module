@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stat-grid">
+  <div class="stat-card"><div class="value">{{ stats.employees }}</div><div class="label">Employees</div></div>
+  <div class="stat-card"><div class="value">{{ stats.dt_count }}</div><div class="label">DT Headers</div></div>
+  <div class="stat-card"><div class="value">{{ stats.wt_count }}</div><div class="label">WT Headers</div></div>
+  <div class="stat-card"><div class="value">{{ stats.open_exceptions }}</div><div class="label">Open Exceptions</div></div>
+  <div class="stat-card"><div class="value">{{ stats.eligible_results }}</div><div class="label">Eligible Trip Records</div></div>
+  <div class="stat-card"><div class="value">{{ stats.pending_results }}</div><div class="label">Pending Exception Records</div></div>
+  <div class="stat-card"><div class="value">{{ stats.total_payable | aed }}</div><div class="label">Total Payable (AED)</div></div>
+</div>
+
+<div class="card mt-1">
+  <h2>Quick Links</h2>
+  <p><a href="{{ url_for('uploads.upload_center') }}">Upload DT / WT / CRM data</a></p>
+  <p><a href="{{ url_for('calculation.index') }}">Run the incentive calculation engine</a></p>
+  <p><a href="{{ url_for('exceptions.queue') }}">Review pending Supervisor / Manager exceptions</a></p>
+  <p><a href="{{ url_for('reports.staff_eligibility') }}">View Staff-Wise Eligibility Report</a></p>
+</div>
+{% endblock %}

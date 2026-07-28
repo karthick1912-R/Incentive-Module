@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Upload Log Detail{% endblock %}
+{% block content %}
+<h1>Upload Log #{{ log.id }} - {{ log.file_type }}</h1>
+<div class="card">
+  <p><strong>File:</strong> {{ log.filename }}</p>
+  <p><strong>Total / Success / Failed:</strong> {{ log.rows_total }} / {{ log.rows_success }} / {{ log.rows_failed }}</p>
+  <h2>Errors</h2>
+  <pre style="white-space:pre-wrap;background:#f9fafb;padding:1rem;border-radius:6px;">{{ log.error_details or 'No errors.' }}</pre>
+</div>
+<a class="btn btn-secondary" href="{{ url_for('uploads.upload_center') }}">Back</a>
+{% endblock %}

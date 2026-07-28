@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if user else 'Invite' }} User{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if user else 'Invite' }} User</h1>
+<div class="card" style="max-width:480px;">
+  <form method="post">
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" value="{{ user.username if user else '' }}"
+             {% if user %}readonly{% endif %} required style="width:100%">
+    </div>
+    <div class="field">
+      <label for="full_name">Full Name</label>
+      <input type="text" id="full_name" name="full_name" value="{{ user.full_name if user else '' }}" required style="width:100%">
+    </div>
+    <div class="field">
+      <label for="role">Role</label>
+      <select id="role" name="role" style="width:100%">
+        {% for r in roles %}
+        <option value="{{ r }}" {% if user and user.role == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if user %}
+    <div class="field">
+      <label><input type="checkbox" name="is_active" {% if user.is_active_flag %}checked{% endif %} style="width:auto"> Active</label>
+    </div>
+    {% endif %}
+    <div class="field">
+      <label for="password">{{ 'Reset Password (leave blank to keep)' if user else 'Password' }}</label>
+      <input type="password" id="password" name="password" style="width:100%">
+    </div>
+    <button class="btn" type="submit">Save</button>
+    <a class="btn btn-secondary" href="{{ url_for('users.list_users') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

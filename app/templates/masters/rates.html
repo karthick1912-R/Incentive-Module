@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Rate Master{% endblock %}
+{% block content %}
+<h1>Rate Master</h1>
+<p class="muted">Flat AED amount per DT/WT header - each eligible crew member receives the full amount individually.</p>
+<div class="card">
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Document</th><th>Delivery Type</th><th>Used For</th><th>Aliases</th>
+          <th class="text-right">Local (AED)</th><th class="text-right">UPC (AED)</th><th>Active</th>{% if current_user.role == 'ADMIN' %}<th></th>{% endif %}</tr>
+    </thead>
+    <tbody>
+    {% for r in rates %}
+      <tr>
+        <td>{{ r.document_type }}</td>
+        <td>{{ r.delivery_type }}</td>
+        <td>{{ r.used_for }}</td>
+        <td class="muted">{{ r.aliases }}</td>
+        <td class="text-right">{{ r.local_rate | aed }}</td>
+        <td class="text-right">{{ r.upc_rate | aed }}</td>
+        <td>{{ 'Yes' if r.active else 'No' }}</td>
+        {% if current_user.role == 'ADMIN' %}
+        <td><a href="{{ url_for('masters.edit_rate', rate_id=r.id) }}">Edit</a></td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+      <tr><td>Any</td><td>OTHERS</td><td colspan="5" class="muted">Non-incentivized - no rate row, always 0 AED</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

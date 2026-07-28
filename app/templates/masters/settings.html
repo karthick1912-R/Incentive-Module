@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block content %}
+<h1>System Settings</h1>
+<div class="card" style="max-width:560px;">
+  <form method="post">
+    {% for key, (default_value, description) in defaults.items() %}
+    <div class="field" style="max-width:100%;">
+      <label for="{{ key }}">{{ key.replace('_', ' ') | title }}</label>
+      <input type="text" id="{{ key }}" name="{{ key }}" value="{{ values[key] }}" style="width:100%">
+      <p class="muted">{{ description }}</p>
+    </div>
+    {% endfor %}
+    <button class="btn" type="submit">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

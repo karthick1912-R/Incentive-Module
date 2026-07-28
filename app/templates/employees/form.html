@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if employee else 'New' }} Employee{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if employee else 'New' }} Employee</h1>
+<div class="card" style="max-width:480px;">
+  <form method="post">
+    <div class="field">
+      <label for="emp_id">Employee ID</label>
+      <input type="text" id="emp_id" name="emp_id" value="{{ employee.emp_id if employee else '' }}"
+             {% if employee %}readonly{% endif %} required style="width:100%">
+    </div>
+    <div class="field">
+      <label for="emp_name">Employee Name</label>
+      <input type="text" id="emp_name" name="emp_name" value="{{ employee.emp_name if employee else '' }}" required style="width:100%">
+    </div>
+    <div class="field">
+      <label for="designation">Designation</label>
+      <input type="text" id="designation" name="designation" value="{{ employee.designation if employee else '' }}" style="width:100%">
+    </div>
+    <div class="field">
+      <label for="incentive_flag">Incentive (Yes/No)</label>
+      <select id="incentive_flag" name="incentive_flag" style="width:100%">
+        <option value="YES" {% if employee and employee.incentive_flag == 'YES' %}selected{% endif %}>Yes</option>
+        <option value="NO" {% if employee and employee.incentive_flag == 'NO' %}selected{% endif %}>No</option>
+      </select>
+      <p class="muted">If "No", this employee is excluded from every incentive calculation, report and queue - shown as "Not Eligible".</p>
+    </div>
+    <button class="btn" type="submit">Save</button>
+    <a class="btn btn-secondary" href="{{ url_for('employees.list_employees') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

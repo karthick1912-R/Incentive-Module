@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<h1>User Management</h1>
+<p><a class="btn" href="{{ url_for('users.new_user') }}">+ Invite User</a></p>
+<div class="card">
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Active</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.full_name }}</td>
+        <td>{{ u.role }}</td>
+        <td>{{ 'Yes' if u.is_active_flag else 'No' }}</td>
+        <td><a href="{{ url_for('users.edit_user', user_id=u.id) }}">Edit</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

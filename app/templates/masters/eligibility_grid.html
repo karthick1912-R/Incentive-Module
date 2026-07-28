@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Eligibility Grid{% endblock %}
+{% block content %}
+<h1>Eligibility Grid</h1>
+<p class="muted">Direct mirror of the source policy's Invoice Status / Delivery Status / Complaint Reason grid.
+"Requires Exception = Yes" rows are conditional: the engine searches forward for the same invoice resolved
+on a new DT/WT within the SLA window before deciding Eligible vs. raising a Supervisor exception.</p>
+<div class="card">
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Invoice Status</th><th>Delivery Status</th><th>Complaint Reason</th><th>Requires Exception</th><th>Outcome</th></tr>
+    </thead>
+    <tbody>
+    {% for r in rules %}
+      <tr>
+        <td>{{ r.invoice_status }}</td>
+        <td>{{ r.delivery_status }}</td>
+        <td>{{ r.complaint_reason or '-' }}</td>
+        <td>{{ 'Yes' if r.requires_exception else 'No' }}</td>
+        <td>
+          {% if r.outcome == 'ELIGIBLE' %}<span class="badge badge-eligible">Eligible</span>
+          {% elif r.outcome == 'INELIGIBLE' %}<span class="badge badge-ineligible">Ineligible (hard, no exception)</span>
+          {% else %}<span class="badge badge-pending">Conditional</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

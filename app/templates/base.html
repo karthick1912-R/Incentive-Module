@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Incentive Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="topbar">
+  <div class="brand">Incentive Management System</div>
+  <div class="user-info">
+    {{ current_user.full_name }} ({{ current_user.role }})
+    <a href="{{ url_for('auth.logout') }}">Logout</a>
+  </div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+    <div class="section-title">Delivery Crew</div>
+    <a href="{{ url_for('employees.search_view') }}">Employee View</a>
+    <a href="{{ url_for('employees.list_employees') }}">Employee Master</a>
+    <a href="{{ url_for('uploads.upload_center') }}">Upload Center</a>
+    <a href="{{ url_for('calculation.index') }}">Run Calculation</a>
+    <a href="{{ url_for('exceptions.queue') }}">Exception Review Queue</a>
+    <div class="section-title">Reports</div>
+    <a href="{{ url_for('reports.staff_eligibility') }}">Staff-Wise Eligibility</a>
+    <a href="{{ url_for('reports.dt_wt_performance') }}">DT / WT Performance</a>
+    <a href="{{ url_for('reports.day_wise_trips') }}">Day-Wise Trip View</a>
+    {% if current_user.role == 'ADMIN' %}
+    <div class="section-title">Admin</div>
+    <a href="{{ url_for('masters.rates') }}">Rate Master</a>
+    <a href="{{ url_for('masters.eligibility_grid') }}">Eligibility Grid</a>
+    <a href="{{ url_for('masters.settings') }}">System Settings</a>
+    <a href="{{ url_for('masters.holidays') }}">Holidays</a>
+    <a href="{{ url_for('users.list_users') }}">User Management</a>
+    {% endif %}
+  </div>
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% else %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}" style="max-width:340px;margin:1rem auto 0;">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block guest_content %}{% endblock %}
+{% endif %}
+</body>
+</html>
